@@ -10,15 +10,16 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <!-- Explicit OutputPath/TargetPath to avoid invalid/truncated target paths on CI agents -->
+  <!-- Explicit OutputPath/TargetPath to avoid invalid/truncated target paths on CI agents.
+       Keep OutputPath without the TFM folder; the SDK appends the TargetFramework automatically. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-    <OutputPath>bin\Debug\net9.0\</OutputPath>
-    <TargetPath>$(OutputPath)$(AssemblyName).dll</TargetPath>
+    <OutputPath>bin\Debug\</OutputPath>
+    <TargetPath>$(OutputPath)$(TargetFramework)\$(AssemblyName).dll</TargetPath>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <OutputPath>bin\Release\net9.0\</OutputPath>
-    <TargetPath>$(OutputPath)$(AssemblyName).dll</TargetPath>
+    <OutputPath>bin\Release\</OutputPath>
+    <TargetPath>$(OutputPath)$(TargetFramework)\$(AssemblyName).dll</TargetPath>
   </PropertyGroup>
 
   <ItemGroup>

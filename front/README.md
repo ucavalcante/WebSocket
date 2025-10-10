@@ -4,6 +4,8 @@ Aplicação Angular standalone para desenvolvimento local.
 
 Como rodar
 
+Recomendado: Node.js 22.x (LTS) — o projeto usa Angular 20 e o workflow CI é executado com Node 22.
+
 ```bash
 cd front
 npm install

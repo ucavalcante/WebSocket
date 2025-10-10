@@ -61,7 +61,7 @@ Status atual e notas importantes
 
 Requisitos
 - .NET 9 SDK
-- Node.js (>=18 recomendado)
+- Node.js (22.x LTS recomendado) — o frontend usa Angular 20 e o workflow CI foi configurado para Node 22 (LTS)
 - npm (ou pnpm/yarn)
 
 Como rodar localmente
