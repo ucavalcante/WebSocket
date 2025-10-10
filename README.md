@@ -179,6 +179,55 @@ Ambientes e variáveis
 - No frontend, mantenha a URL do Hub em `environment.ts` / `environment.prod.ts`.
 - No backend, configure portas e URLs em `appsettings.Development.json` ou variáveis de ambiente.
 
+Escolha de banco de dados (LiteDB vs SQLite)
+
+Para um projeto pequeno de estudo, duas opções embutidas válidas são LiteDB (document store embutido) e SQLite (banco relacional embutido, geralmente usado com EF Core). Abaixo um resumo prático para ajudar a escolher:
+
+LiteDB (embutido, NoSQL)
+Pros:
+- Simples de usar — API direta para armazenar documentos no arquivo .db (boa curva de aprendizado).
+- Zero-config: não precisa de servidor e nem EF Core; ideal para protótipos e dados documentais.
+- Leve e rápida para operações simples de leitura/gravação.
+
+Contras:
+- Modelo de documento (NoSQL): menos suporte a consultas SQL complexas e relacionamentos sofisticados.
+- Menos ferramentas/maturidade no ecossistema comparado ao SQLite/EF Core.
+- Concurrency/escala: para cargas maiores ou multi-processo pode exigir atenção (bloqueio de arquivo).
+
+Pacote NuGet (exemplo):
+```
+dotnet add package LiteDB
+```
+
+Quando usar LiteDB: se o objetivo for prototipar rapidamente, armazenar objetos/documentos simples e evitar a sobrecarga do EF Core.
+
+SQLite (embutido, relacional) + EF Core
+Pros:
+- Banco relacional comprovado, ACID e bom suporte a concorrência quando usado com WAL.
+- Ferramentas maduras (migrates, EF Core) e compatibilidade com SQL — facilita consultas complexas.
+- Permite, no futuro, migrar para outro RDBMS com pouco esforço alterando provider e string de conexão.
+- Melhor integração com práticas comuns de Clean Architecture (repositorios + EF Core como implementação na camada Infrastructure).
+
+Contras:
+- Requer usar EF Core (ou escrever SQL manual), o que adiciona alguma complexidade e dependências.
+- Overhead adicional para um protótipo muito pequeno comparado ao LiteDB.
+
+Pacotes NuGet (exemplo):
+```
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite
+dotnet add package Microsoft.EntityFrameworkCore.Design
+```
+
+Quando usar SQLite: se você quer consultas ricas, migrações, integridade relacional e uma trajetória clara para escalar para um RDBMS maior — é a escolha mais flexível e alinhada com aplicações reais.
+
+Recomendação
+- Para este projeto de estudo eu recomendo começar com SQLite + EF Core: traz boas práticas (migrations, repositórios), integra-se naturalmente na camada `Infrastructure` da Clean Architecture e facilita a experimentação com autenticação/autorização, consultas e testes. Use LiteDB apenas se o objetivo for prototipagem extremamente rápida com um modelo de dados documental e sem necessidade de SQL.
+
+Notas práticas
+- Se escolher SQLite, use migrations (dotnet ef migrations) e configure a string de conexão em `appsettings.Development.json`.
+- Se escolher LiteDB, mantenha um wrapper/repositório na camada Infrastructure para isolar o detalhe de persistência do Application/Domain.
+
+
 Contrato de mensagens (exemplo)
 
 Usar DTOs simples e versionáveis:

@@ -60,6 +60,7 @@ Linguagem: Português (pt-BR). Quando for necessário gerar trechos de código, 
 ## Documentação e exemplos
 - Gerar README com instruções de setup, comandos para rodar localmente e explicações arquiteturais (já presente neste repositório).
 - Ao criar exemplos, incluir passos reproduzíveis (comandos) e pequenos testes manuais ou scripts de smoke test.
+- Ao criar métodos públicos ou APIs, adicionar comentários XML para documentação automática.
 
 ## Ao propor mudanças de código
 - Fornecer um pequeno resumo das alterações (3-5 linhas): objetivo, arquivos afetados e riscos.
