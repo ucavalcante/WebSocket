@@ -45,73 +45,64 @@ Uma estrutura sugerida (pode ser adaptada):
 Design de comunicação em tempo real (SignalR)
 
 - No backend: usar SignalR Hub(s) para comunicação em tempo real. Exemplo: `ChatHub` com métodos como `SendMessage`.
-## Projeto de estudos: WebSocket / SignalR (Angular 20 + .NET 9)
+## Sobre este repositório
 
-Este repositório contém um projeto de estudo que integra um backend .NET 9 (SignalR) com um frontend Angular 20 (standalone components) seguindo princípios de Clean Architecture.
+Projeto de estudo que integra um backend .NET 9 (SignalR) com um frontend Angular 20 (standalone components) seguindo princípios de Clean Architecture.
 
 Resumo rápido
-- Backend: solution em `back/` com projetos em `back/src/` (Api, Domain, Application, Infrastructure).
-- Frontend: código em `front/` (app + assets). Há também uma pasta `front/e2e` para testes end-to-end.
-- Testes .NET: em `back/tests/` (ex.: `Infrastructure.Tests`).
+- Backend: solução em `back/` com projetos em `back/src/` (Api, Domain, Application, Infrastructure).
+- Frontend: código em `front/` (app + assets).
+- Testes .NET: em `back/tests/` (inclui testes de integração para o Hub).
 
-Status atual
-- Implementação mínima do backend e frontend presente na árvore do repositório. O backend inclui um `ChatHub` na pasta `back/src/Api/Hubs` e repositórios em `back/src/Infrastructure`.
-- Testes básicos de repositório estão em `back/tests/Infrastructure.Tests`.
+Status atual e notas importantes
+- O backend usa LiteDB como armazenamento local para protótipos. Atualizamos a dependência para `LiteDB` v5.0.21 para mitigar um advisory conhecido.
+- O arquivo de dados do LiteDB fica em `back/data/` (esse diretório está em `.gitignore`).
 
-Requisitos locais
+Requisitos
 - .NET 9 SDK
-- Node.js (recomenda-se >=18)
+- Node.js (>=18 recomendado)
 - npm (ou pnpm/yarn)
 
-Como rodar (mínimo necessário)
+Como rodar localmente
 
-Backend
-1. Abrir terminal na raiz do repo e executar:
+1) Backend
 
 ```bash
 cd back/src/Api
 dotnet run
 ```
 
-Observações:
-- O projeto API usa SignalR; o hub principal está mapeado em `/hubs/chat` (veja `back/src/Api/Program.cs` e `back/src/Api/Hubs/ChatHub.cs`).
-- Se preciso, ajuste a URL/porta no `launchSettings.json` ou via variável de ambiente.
+O backend expõe o Hub em `/hubs/chat` e, por padrão neste repo, escuta em `http://localhost:5000`.
 
-Frontend
-1. Entrar em `front/`, instalar dependências e iniciar o dev server:
+2) Frontend (opcional — para testar UI)
 
 ```bash
 cd front
 npm install
-ng serve --open
+npm start
+# ou: ng serve --open
 ```
 
-Notas:
-- A URL do Hub do SignalR deve ser configurada no frontend (ex.: `environment.ts`). Procure por usos de `@microsoft/signalr` no diretório `front/src`.
+3) Smoke test (verifica roundtrip SignalR sem abrir a UI)
+
+```bash
+# a partir da raiz do repo
+node front/scripts/smoke.mjs
+```
 
 Testes
 
-Executar testes .NET (xUnit):
+Executar testes .NET (inclui integração):
 
 ```bash
-cd back/tests/Infrastructure.Tests
-dotnet restore
+cd back
 dotnet test
 ```
 
-O que foi removido / por que sintetizei
-- Comandos de criação inicial (dotnet new / ng new) e explicações muito longas foram removidos do README porque o repositório já contém os projetos criados.
-- Discussões longas sobre LiteDB vs SQLite e exemplos extensos de código foram resumidos — essas decisões e trechos são úteis como nota técnica, mas podem ficar num arquivo separado (ex: docs/DECISIONS.md) se quisermos preservá-los.
+Notas de desenvolvimento
+- A URL do Hub no frontend está centralizada em `front/src/environments/environment.ts`.
+- Arquivos de dados locais ficam em `back/data/` e não são comitados.
+- Se pretende levar o projeto para produção, recomendo migrar para SQLite + EF Core ou outro banco suportado adequadamente.
 
-Recomendações rápidas (próximos passos)
-- Verificar/ajustar as configurações de CORS em `back/src/Api/Program.cs` para permitir o frontend local (ex.: http://localhost:4200) com AllowCredentials quando necessário.
-- Centralizar a URL do Hub em `front/src/environments/*`.
-- Adicionar um pequeno README em `back/` e outro em `front/` com comandos específicos se quiser separar responsabilidades.
-- Adicionar um workflow CI mínimo (GitHub Actions) para build/test do backend e lint/test do frontend.
-
-Contato e contribuições
-- Este é um repositório de estudo. Sinta-se à vontade para abrir issues ou PRs com melhorias e correções.
-
----
-
-Se quiser que eu adicione um README separado em `back/` ou `front/`, um arquivo de decisões (DB/choices) ou um workflow de CI básico, diga qual item prefere que eu crie primeiro.
+Contribuições
+- Pull requests e issues são bem-vindos. Para mudanças que afetam dependências, por favor rode a suíte de testes antes de abrir PR.

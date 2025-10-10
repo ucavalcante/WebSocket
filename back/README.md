@@ -1,40 +1,28 @@
-# Backend (dotnet)
+# Backend (API .NET 9)
 
-Estrutura do backend para o projeto de estudo.
+Projeto backend com camadas Domain / Application / Infrastructure e o projeto `Api` expondo o Hub SignalR.
 
-Projetos sugeridos:
-- Domain (classlib)
-- Application (classlib)
-- Infrastructure (classlib)
-- Api (webapi)
-
-Comandos para gerar o esqueleto (exemplo):
+Como rodar localmente
 
 ```bash
-mkdir -p back/src
-cd back/src
-dotnet new sln -n BackendSolution
-dotnet new webapi -n Api -f net9.0
-dotnet new classlib -n Domain -f net9.0
-dotnet new classlib -n Application -f net9.0
-dotnet new classlib -n Infrastructure -f net9.0
-dotnet sln BackendSolution.sln add Api/Api.csproj Domain/Domain.csproj Application/Application.csproj Infrastructure/Infrastructure.csproj
+cd back/src/Api
+dotnet run
 ```
- 
-Instalação do pacote NuGet (exemplo):
+
+Notas importantes
+- O Hub principal está em `/hubs/chat` (veja `back/src/Api/Hubs/ChatHub.cs`).
+- A implementação atual usa LiteDB para persistência local. A dependência foi atualizada para `LiteDB` v5.0.21.
+- Os arquivos de dados locais (ex.: `chat.db` ou `test-chat-<guid>.db`) ficam em `back/data/` e esse diretório está ignorado por padrão (`back/.gitignore`).
+
+Testes
+
+Executar todos os testes do backend (inclui testes de integração que usam um arquivo LiteDB isolado):
 
 ```bash
- cd back/src/Api
- dotnet add package LiteDB
+cd back
+dotnet test
 ```
 
-Configuração rápida e execução
-
-No `Program.cs` registramos `LiteDbProvider` com a connection string padrão `Filename=chat.db;Connection=Shared`.
-
-Para executar a API de exemplo:
-
-```bash
- cd back/src/Api
- dotnet run
-```
+Recomendações
+- Não comitar os arquivos em `back/data/`.
+- Para produção, considere migrar para SQLite + EF Core.
