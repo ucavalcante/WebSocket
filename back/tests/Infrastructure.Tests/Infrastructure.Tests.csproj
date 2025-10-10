@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Enable Microsoft Testing Platform support so `dotnet test` uses the VSTest adapter for xUnit v3 -->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <!-- xUnit v3 templates default to Exe (stand-alone test runner); keep default OutputType to Exe for compatibility -->
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- xUnit v3 core package -->
+    <PackageReference Include="xunit.v3" Version="3.1.0" />
+    <!-- VSTest adapter so `dotnet test` discovers and runs xUnit v3 tests -->
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.1" />
+    <!-- console runner (optional) for out-of-process runs or CI scenarios -->
+    <PackageReference Include="xunit.v3.runner.console" Version="3.1.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Include a runner configuration file, copied to output -->
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Infrastructure/Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

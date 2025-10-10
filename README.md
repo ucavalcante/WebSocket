@@ -45,218 +45,40 @@ Uma estrutura sugerida (pode ser adaptada):
 Design de comunicação em tempo real (SignalR)
 
 - No backend: usar SignalR Hub(s) para comunicação em tempo real. Exemplo: `ChatHub` com métodos como `SendMessage`.
-- No frontend: usar a biblioteca oficial `@microsoft/signalr` para criar e gerenciar a `HubConnection`.
-- Exchange de dados: usar DTOs simples e versionáveis (ex: { from, text, timestamp }).
+## Projeto de estudos: WebSocket / SignalR (Angular 20 + .NET 9)
 
-Comandos básicos para criar o esqueleto
+Este repositório contém um projeto de estudo que integra um backend .NET 9 (SignalR) com um frontend Angular 20 (standalone components) seguindo princípios de Clean Architecture.
+
+Resumo rápido
+- Backend: solution em `back/` com projetos em `back/src/` (Api, Domain, Application, Infrastructure).
+- Frontend: código em `front/` (app + assets). Há também uma pasta `front/e2e` para testes end-to-end.
+- Testes .NET: em `back/tests/` (ex.: `Infrastructure.Tests`).
+
+Status atual
+- Implementação mínima do backend e frontend presente na árvore do repositório. O backend inclui um `ChatHub` na pasta `back/src/Api/Hubs` e repositórios em `back/src/Infrastructure`.
+- Testes básicos de repositório estão em `back/tests/Infrastructure.Tests`.
 
 Requisitos locais
-- .NET 9 SDK instalado
-- Node.js (>=18 recomendado)
-- Angular CLI (opcional, pode usar npx)
+- .NET 9 SDK
+- Node.js (recomenda-se >=18)
+- npm (ou pnpm/yarn)
 
-Backend (.NET 9)
+Como rodar (mínimo necessário)
 
-1) Criar solução e projetos (exemplo):
-
-```bash
-mkdir -p back/src
-cd back/src
-dotnet new sln -n BackendSolution
-dotnet new webapi -n Api -f net9.0
-dotnet new classlib -n Domain -f net9.0
-dotnet new classlib -n Application -f net9.0
-dotnet new classlib -n Infrastructure -f net9.0
-dotnet sln BackendSolution.sln add Api/Api.csproj Domain/Domain.csproj Application/Application.csproj Infrastructure/Infrastructure.csproj
-```
-
-2) Adicionar SignalR no projeto API (se necessário):
-
-```bash
-cd Api
-dotnet add package Microsoft.AspNetCore.SignalR
-dotnet add package Microsoft.AspNetCore.SignalR.Core
-```
-
-3) Exemplo mínimo de `Program.cs` para registrar SignalR e CORS:
-
-```csharp
-builder.Services.AddCors(options =>
-{
-		options.AddDefaultPolicy(policy =>
-		{
-				policy.WithOrigins("http://localhost:4200")
-							.AllowAnyHeader()
-							.AllowAnyMethod()
-							.AllowCredentials();
-		});
-});
-
-builder.Services.AddSignalR();
-
-var app = builder.Build();
-app.UseCors();
-
-app.MapHub<ChatHub>("/hubs/chat");
-```
-
-4) Exemplo simples de `ChatHub`:
-
-```csharp
-public class ChatHub : Hub
-{
-		public async Task SendMessage(string user, string message)
-		{
-				await Clients.All.SendAsync("ReceiveMessage", user, message, DateTime.UtcNow);
-		}
-}
-```
-
-Frontend (Angular 20 - Standalone)
-
-1) Criar o projeto Angular (exemplo com Angular CLI via npx):
-
-```bash
-npx -p @angular/cli ng new front --standalone --routing=false --style=scss
-cd front
-npm install @microsoft/signalr
-```
-
-2) Serviço Angular para SignalR (ex: `SignalrService`):
-
-```ts
-import { Injectable } from '@angular/core';
-import * as signalR from '@microsoft/signalr';
-
-@Injectable({ providedIn: 'root' })
-export class SignalrService {
-	private hubConnection?: signalR.HubConnection;
-
-	startConnection() {
-		this.hubConnection = new signalR.HubConnectionBuilder()
-			.withUrl('https://localhost:5001/hubs/chat')
-			.withAutomaticReconnect()
-			.build();
-
-		return this.hubConnection.start();
-	}
-
-	onReceiveMessage(callback: (user: string, message: string, timestamp: string) => void) {
-		this.hubConnection?.on('ReceiveMessage', (user, message, timestamp) => {
-			callback(user, message, timestamp);
-		});
-	}
-
-	sendMessage(user: string, message: string) {
-		return this.hubConnection?.invoke('SendMessage', user, message);
-	}
-}
-```
-
-3) Usar componentes standalone: criar componentes com `standalone: true` e importar `SignalrService`.
-
-Exemplo rápido de uso no componente:
-
-```ts
-// em um componente standalone
-constructor(private signalr: SignalrService) {
-	this.signalr.startConnection().then(() => {
-		this.signalr.onReceiveMessage((user, message, ts) => {
-			// atualizar UI
-		});
-	});
-}
-
-send(msg: string) { this.signalr.sendMessage('me', msg); }
-```
-
-CORS e credenciais
-
-SignalR exige configuração correta de CORS no servidor e `AllowCredentials` ativado quando o cliente está em outro host/porta. No exemplo acima, permitimos `http://localhost:4200`.
-
-Ambientes e variáveis
-
-- No frontend, mantenha a URL do Hub em `environment.ts` / `environment.prod.ts`.
-- No backend, configure portas e URLs em `appsettings.Development.json` ou variáveis de ambiente.
-
-Escolha de banco de dados (LiteDB vs SQLite)
-
-Para um projeto pequeno de estudo, duas opções embutidas válidas são LiteDB (document store embutido) e SQLite (banco relacional embutido, geralmente usado com EF Core). Abaixo um resumo prático para ajudar a escolher:
-
-LiteDB (embutido, NoSQL)
-Pros:
-- Simples de usar — API direta para armazenar documentos no arquivo .db (boa curva de aprendizado).
-- Zero-config: não precisa de servidor e nem EF Core; ideal para protótipos e dados documentais.
-- Leve e rápida para operações simples de leitura/gravação.
-
-Contras:
-- Modelo de documento (NoSQL): menos suporte a consultas SQL complexas e relacionamentos sofisticados.
-- Menos ferramentas/maturidade no ecossistema comparado ao SQLite/EF Core.
-- Concurrency/escala: para cargas maiores ou multi-processo pode exigir atenção (bloqueio de arquivo).
-
-Pacote NuGet (exemplo):
-```
-dotnet add package LiteDB
-```
-
-Quando usar LiteDB: se o objetivo for prototipar rapidamente, armazenar objetos/documentos simples e evitar a sobrecarga do EF Core.
-
-SQLite (embutido, relacional) + EF Core
-Pros:
-- Banco relacional comprovado, ACID e bom suporte a concorrência quando usado com WAL.
-- Ferramentas maduras (migrates, EF Core) e compatibilidade com SQL — facilita consultas complexas.
-- Permite, no futuro, migrar para outro RDBMS com pouco esforço alterando provider e string de conexão.
-- Melhor integração com práticas comuns de Clean Architecture (repositorios + EF Core como implementação na camada Infrastructure).
-
-Contras:
-- Requer usar EF Core (ou escrever SQL manual), o que adiciona alguma complexidade e dependências.
-- Overhead adicional para um protótipo muito pequeno comparado ao LiteDB.
-
-Pacotes NuGet (exemplo):
-```
-dotnet add package Microsoft.EntityFrameworkCore.Sqlite
-dotnet add package Microsoft.EntityFrameworkCore.Design
-```
-
-Quando usar SQLite: se você quer consultas ricas, migrações, integridade relacional e uma trajetória clara para escalar para um RDBMS maior — é a escolha mais flexível e alinhada com aplicações reais.
-
-Recomendação
-- Para este projeto de estudo eu recomendo começar com SQLite + EF Core: traz boas práticas (migrations, repositórios), integra-se naturalmente na camada `Infrastructure` da Clean Architecture e facilita a experimentação com autenticação/autorização, consultas e testes. Use LiteDB apenas se o objetivo for prototipagem extremamente rápida com um modelo de dados documental e sem necessidade de SQL.
-
-Notas práticas
-- Se escolher SQLite, use migrations (dotnet ef migrations) e configure a string de conexão em `appsettings.Development.json`.
-- Se escolher LiteDB, mantenha um wrapper/repositório na camada Infrastructure para isolar o detalhe de persistência do Application/Domain.
-
-
-Contrato de mensagens (exemplo)
-
-Usar DTOs simples e versionáveis:
-
-```ts
-interface ChatMessage {
-	from: string;
-	text: string;
-	timestamp: string; // ISO
-}
-```
-
-Boas práticas e pontos de estudo
-
-- Separar responsabilidades: não coloque lógica de negócios no Hub; o Hub deve chamar a camada Application.
-- Escrever testes unitários para serviços da Application e testes de integração para Hubs.
-- Estudar autenticação em SignalR (JWT via headers ou query string) e autorização nos métodos do Hub.
-- Implementar reconexão e tratamento de erro no cliente Angular.
-
-Como rodar (exemplo local)
-
-Backend (da raiz do repo):
+Backend
+1. Abrir terminal na raiz do repo e executar:
 
 ```bash
 cd back/src/Api
 dotnet run
 ```
 
-Frontend:
+Observações:
+- O projeto API usa SignalR; o hub principal está mapeado em `/hubs/chat` (veja `back/src/Api/Program.cs` e `back/src/Api/Hubs/ChatHub.cs`).
+- Se preciso, ajuste a URL/porta no `launchSettings.json` ou via variável de ambiente.
+
+Frontend
+1. Entrar em `front/`, instalar dependências e iniciar o dev server:
 
 ```bash
 cd front
@@ -264,9 +86,32 @@ npm install
 ng serve --open
 ```
 
-Próximos passos sugeridos
-- Gerar os esqueleto dos projetos (.NET + Angular) e commits iniciais.
-- Criar exemplo completo de Hub e componente Angular com mensagens e reconexão automática.
-- Adicionar scripts de testes e CI básico.
+Notas:
+- A URL do Hub do SignalR deve ser configurada no frontend (ex.: `environment.ts`). Procure por usos de `@microsoft/signalr` no diretório `front/src`.
 
-Se quiser, eu crio os arquivos e o esqueleto do projeto automaticamente — diga qual próximo passo prefere e eu executo.
+Testes
+
+Executar testes .NET (xUnit):
+
+```bash
+cd back/tests/Infrastructure.Tests
+dotnet restore
+dotnet test
+```
+
+O que foi removido / por que sintetizei
+- Comandos de criação inicial (dotnet new / ng new) e explicações muito longas foram removidos do README porque o repositório já contém os projetos criados.
+- Discussões longas sobre LiteDB vs SQLite e exemplos extensos de código foram resumidos — essas decisões e trechos são úteis como nota técnica, mas podem ficar num arquivo separado (ex: docs/DECISIONS.md) se quisermos preservá-los.
+
+Recomendações rápidas (próximos passos)
+- Verificar/ajustar as configurações de CORS em `back/src/Api/Program.cs` para permitir o frontend local (ex.: http://localhost:4200) com AllowCredentials quando necessário.
+- Centralizar a URL do Hub em `front/src/environments/*`.
+- Adicionar um pequeno README em `back/` e outro em `front/` com comandos específicos se quiser separar responsabilidades.
+- Adicionar um workflow CI mínimo (GitHub Actions) para build/test do backend e lint/test do frontend.
+
+Contato e contribuições
+- Este é um repositório de estudo. Sinta-se à vontade para abrir issues ou PRs com melhorias e correções.
+
+---
+
+Se quiser que eu adicione um README separado em `back/` ou `front/`, um arquivo de decisões (DB/choices) ou um workflow de CI básico, diga qual item prefere que eu crie primeiro.

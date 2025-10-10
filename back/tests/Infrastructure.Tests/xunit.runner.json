@@ -1,0 +1,6 @@
+{
+  "methodDisplay": "ClassAndMethod",
+  "methodDisplayOptions": "None",
+  "parallelizeTestCollections": true,
+  "maxParallelThreads": 4
+}
