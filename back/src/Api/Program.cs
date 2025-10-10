@@ -6,7 +6,9 @@ using Back.Application.Interfaces;
 var builder = WebApplication.CreateBuilder(args);
 
 // configurar LiteDB connection string (arquivo local)
-var liteDbConnection = builder.Configuration.GetValue<string>("LiteDb:ConnectionString") ?? "Filename=chat.db;Connection=Shared";
+// default LiteDB path: place DB file under back/data to keep it out of source control
+var defaultDbPath = Path.Combine(builder.Environment.ContentRootPath, "../data/chat.db");
+var liteDbConnection = builder.Configuration.GetValue<string>("LiteDb:ConnectionString") ?? $"Filename={defaultDbPath};Connection=Shared";
 
 // registrar LiteDbProvider como singleton
 builder.Services.AddSingleton(new LiteDbProvider(liteDbConnection));
@@ -36,3 +38,6 @@ app.MapHub<ChatHub>("/hubs/chat");
 app.MapGet("/", () => "Backend running");
 
 app.Run();
+
+// Expose the Program class for integration tests (WebApplicationFactory)
+public partial class Program { }

@@ -1,0 +1,13 @@
+<div class="chat">
+  <h2>Chat</h2>
+  <div class="messages" style="max-height:300px; overflow:auto; border:1px solid #ddd; padding:8px">
+    <div *ngFor="let m of messages">
+      <strong>{{m.from}}</strong>: {{m.text}} <small>({{m.timestamp}})</small>
+    </div>
+  </div>
+
+  <div style="margin-top:8px">
+    <input [(ngModel)]="newMsg" placeholder="Mensagem" />
+    <button (click)="send()">Enviar</button>
+  </div>
+</div>
