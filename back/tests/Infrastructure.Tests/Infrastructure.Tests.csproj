@@ -10,6 +10,17 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- Explicit OutputPath/TargetPath to avoid invalid/truncated target paths on CI agents -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <OutputPath>bin\Debug\net9.0\</OutputPath>
+    <TargetPath>$(OutputPath)$(AssemblyName).dll</TargetPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <OutputPath>bin\Release\net9.0\</OutputPath>
+    <TargetPath>$(OutputPath)$(AssemblyName).dll</TargetPath>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- xUnit v3 core package -->
     <PackageReference Include="xunit.v3" Version="3.1.0" />
