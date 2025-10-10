@@ -45,8 +45,9 @@ Uma estrutura sugerida (pode ser adaptada):
 Design de comunicação em tempo real (SignalR)
 
 - No backend: usar SignalR Hub(s) para comunicação em tempo real. Exemplo: `ChatHub` com métodos como `SendMessage`.
-## Sobre este repositório
+> ⚠️ Este repositório é material de estudo e não deve ser usado em produção.
 
+## Sobre este repositório
 Projeto de estudo que integra um backend .NET 9 (SignalR) com um frontend Angular 20 (standalone components) seguindo princípios de Clean Architecture.
 
 Resumo rápido
